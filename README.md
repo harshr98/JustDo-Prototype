@@ -1,7 +1,6 @@
 # JustDo
 
-A responsive prototype of **JustDo**, the community app from the course
-*Master Product Management by Actually Building a Product*.
+A responsive prototype of **JustDo**, the community app.
 
 JustDo is a small community for people who want to build practical product
 skills by starting or joining an educational side project. People can publish a
