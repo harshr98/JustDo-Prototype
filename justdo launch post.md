@@ -66,10 +66,3 @@ JustDo is a small browser community for people who learn by starting or joining 
 **A product-management learning project, shipped.**
 
 JustDo is a small Flask + SQLite community for people who learn by doing. I built it with AI as a collaborator, and treated every screen as a product decision: who it's for, what it asks, and what it refuses to do. Runs locally with `python app.py`.
-
-## Before you publish
-
-- Replace `[add link]` with the repository URL before posting the first comment.
-- Attach the GIF, not the carousel, for this one.
-- Post the long version first; keep the short one for a repost two weeks later.
-- Reply to every comment in the first two hours.
