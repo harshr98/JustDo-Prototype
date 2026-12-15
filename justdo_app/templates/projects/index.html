@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, project_card %}
+{% block title %}Projects — JustDo{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="shell page-hero__inner">
+    <div>
+      <p class="eyebrow">Projects</p>
+      <h1>Find something you want to help make.</h1>
+      <p class="page-hero__lead">Browse educational side projects from the JustDo community. Every project says what it is, who is behind it, and the skills the owner is looking for.</p>
+    </div>
+    <div class="page-hero__aside">
+      <span class="page-hero__stat"><strong>{{ projects|length }}</strong> project{{ '' if projects|length == 1 else 's' }} found</span>
+      {% if current_user %}
+        <a class="btn btn--primary" href="{{ url_for('projects.create') }}">{{ icon('plus') }} Start a project</a>
+      {% else %}
+        <a class="btn btn--primary" href="{{ url_for('auth.signup') }}">Join to collaborate</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="shell">
+    <form class="filter-bar filter-bar--projects card" method="get" action="{{ url_for('projects.index') }}">
+      <div class="search-field search-field--wide">
+        <span class="search-field__icon">{{ icon('search') }}</span>
+        <label class="sr-only" for="project-search">Search projects</label>
+        <input type="search" id="project-search" name="q" value="{{ search }}" placeholder="Search projects, skills, or people">
+      </div>
+      <div class="filter-select">
+        <label class="sr-only" for="category-filter">Filter by category</label>
+        <select id="category-filter" name="category">
+          <option value="">All categories</option>
+          {% for category in categories %}
+            <option value="{{ category }}" {% if selected_category == category %}selected{% endif %}>{{ category }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-select">
+        <label class="sr-only" for="status-filter">Filter by status</label>
+        <select id="status-filter" name="status">
+          <option value="">Any status</option>
+          <option value="open" {% if selected_status == 'open' %}selected{% endif %}>Open</option>
+          <option value="closed" {% if selected_status == 'closed' %}selected{% endif %}>Closed</option>
+        </select>
+      </div>
+      <button class="btn btn--primary btn--sm" type="submit">Apply</button>
+      {% if filters_active %}<a class="text-link filter-clear" href="{{ url_for('projects.index') }}">Clear</a>{% endif %}
+    </form>
+
+    {% if projects %}
+      <div class="project-grid">
+        {% for project in projects %}
+          {{ project_card(project) }}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state card">
+        <span class="empty-state__icon">{{ icon('projects') }}</span>
+        <h3>No projects match that search</h3>
+        <p>Try a broader phrase, another category, or clear the filters.</p>
+        {% if filters_active %}
+          <a class="btn btn--outline" href="{{ url_for('projects.index') }}">Show all projects</a>
+        {% elif current_user %}
+          <a class="btn btn--primary" href="{{ url_for('projects.create') }}">Start the first project</a>
+        {% else %}
+          <a class="btn btn--primary" href="{{ url_for('auth.signup') }}">Join JustDo</a>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="directory-footer">
+      <p class="demo-note">{{ icon('info') }} Demo projects are fictional and clearly marked. Comments stay attached to their project; the shared Chat is separate.</p>
+      {% if not current_user %}
+        <div class="join-strip">
+          <span>Found something interesting?</span>
+          <a class="btn btn--primary btn--sm" href="{{ url_for('auth.signup') }}">Create a profile to connect</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

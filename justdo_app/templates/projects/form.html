@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+{% block title %}{{ 'Edit' if mode == 'edit' else 'Start' }} a project — JustDo{% endblock %}
+{% block body_class %}form-page{% endblock %}
+{% block main_class %}form-page-main{% endblock %}
+
+{% block content %}
+<div class="shell form-shell form-shell--wide">
+  <aside class="form-aside">
+    {% if mode == 'edit' %}
+      <a class="back-link" href="{{ url_for('projects.detail', project_id=project['id']) }}">{{ icon('arrow-right', 'icon--back') }} Back to project</a>
+    {% else %}
+      <a class="back-link" href="{{ url_for('projects.index') }}">{{ icon('arrow-right', 'icon--back') }} All projects</a>
+    {% endif %}
+    <span class="step-pill">{{ 'Editing' if mode == 'edit' else 'New project' }}</span>
+    <h1>{{ 'Keep the idea current.' if mode == 'edit' else 'A rough idea is enough.' }}</h1>
+    <p>{{ 'Update the description, the skills you need, or mark the project closed when you are no longer looking.' if mode == 'edit' else 'Describe the problem, who it is for, and what kind of collaborator would make the work better. You can edit everything later.' }}</p>
+    <ul class="check-list check-list--compact">
+      <li>{{ icon('check') }} Be specific about the problem</li>
+      <li>{{ icon('check') }} Name the skills or perspectives you need</li>
+      <li>{{ icon('check') }} Add context like time commitment</li>
+    </ul>
+    <div class="aside-note">
+      {{ icon('user') }}
+      <p>You will be listed as the project owner. Only you can edit or remove this project.</p>
+    </div>
+  </aside>
+
+  <section class="form-card card">
+    <div class="form-card__head">
+      <p class="eyebrow">{{ 'Project settings' if mode == 'edit' else 'Put it on the board' }}</p>
+      <h2>{{ 'Edit project' if mode == 'edit' else 'Start a project' }}</h2>
+      <p>{{ 'Changes appear immediately in the Projects list and your project page.' if mode == 'edit' else 'Keep it short enough to scan, and specific enough for the right person to recognise themselves.' }}</p>
+    </div>
+
+    {% if errors %}
+      <div class="form-alert" role="alert">{{ icon('info') }} Check the highlighted fields and try again.</div>
+    {% endif %}
+
+    <form method="post" class="stack-form" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if mode == 'create' %}<input type="hidden" name="status" value="open">{% endif %}
+
+      <div class="form-grid form-grid--project-top">
+        <div class="field">
+          <label for="name">Project name</label>
+          <input class="{{ 'has-error' if errors.get('name') }}" type="text" id="name" name="name" value="{{ form_data.get('name', '') }}" maxlength="90" placeholder="e.g. Study Circle Finder" required>
+          <p class="field-help">Project names must be unique.</p>
+          {% if errors.get('name') %}<p class="field-error">{{ errors['name'] }}</p>{% endif %}
+        </div>
+        <div class="field">
+          <label for="category">Category</label>
+          <input class="{{ 'has-error' if errors.get('category') }}" type="text" id="category" name="category" value="{{ form_data.get('category', '') }}" list="category-options" maxlength="60" placeholder="Choose or type a category" required>
+          <datalist id="category-options">
+            {% for category in project_categories %}<option value="{{ category }}"></option>{% endfor %}
+          </datalist>
+          {% if errors.get('category') %}<p class="field-error">{{ errors['category'] }}</p>{% endif %}
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="short_description">Short description</label>
+        <input class="{{ 'has-error' if errors.get('short_description') }}" type="text" id="short_description" name="short_description" value="{{ form_data.get('short_description', '') }}" maxlength="180" placeholder="One sentence that explains the project and why it matters." required>
+        <p class="field-help">This is the line people see on your project card.</p>
+        {% if errors.get('short_description') %}<p class="field-error">{{ errors['short_description'] }}</p>{% endif %}
+      </div>
+
+      <div class="field">
+        <label for="description">Full description</label>
+        <textarea class="{{ 'has-error' if errors.get('description') }}" id="description" name="description" rows="8" maxlength="8000" placeholder="What problem are you exploring? Who is it for? What would you like to build or test first? What have you tried so far?" required>{{ form_data.get('description', '') }}</textarea>
+        {% if errors.get('description') %}<p class="field-error">{{ errors['description'] }}</p>{% endif %}
+      </div>
+
+      <div class="field">
+        <label for="skills_sought">Skills or perspectives sought</label>
+        <input class="{{ 'has-error' if errors.get('skills_sought') }}" type="text" id="skills_sought" name="skills_sought" value="{{ form_data.get('skills_sought', '') }}" maxlength="400" placeholder="UX research, Frontend development, Facilitation" required>
+        <p class="field-help">Separate each item with a comma. Be open to adjacent skills too.</p>
+        {% if errors.get('skills_sought') %}<p class="field-error">{{ errors['skills_sought'] }}</p>{% endif %}
+      </div>
+
+      <div class="field">
+        <label for="context">Helpful context <span class="label-optional">Optional</span></label>
+        <textarea id="context" name="context" rows="3" maxlength="800" placeholder="Time commitment, location, what you can contribute, or anything else a collaborator should know.">{{ form_data.get('context', '') }}</textarea>
+      </div>
+
+      {% if mode == 'edit' %}
+        <div class="field">
+          <label for="status">Project status</label>
+          <select id="status" name="status">
+            <option value="open" {% if form_data.get('status') == 'open' %}selected{% endif %}>Open to collaborators</option>
+            <option value="closed" {% if form_data.get('status') == 'closed' %}selected{% endif %}>No longer recruiting</option>
+          </select>
+          <p class="field-help">Closed projects stay visible, but people are not encouraged to show interest.</p>
+          {% if errors.get('status') %}<p class="field-error">{{ errors['status'] }}</p>{% endif %}
+        </div>
+      {% endif %}
+
+      <div class="form-actions">
+        {% if mode == 'edit' %}
+          <a class="btn btn--ghost" href="{{ url_for('projects.detail', project_id=project['id']) }}">Cancel</a>
+          <button class="btn btn--primary" type="submit">Save changes {{ icon('check') }}</button>
+        {% else %}
+          <a class="btn btn--ghost" href="{{ url_for('projects.index') }}">Cancel</a>
+          <button class="btn btn--primary" type="submit">Publish project {{ icon('arrow-right') }}</button>
+        {% endif %}
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,173 @@
+{% from "macros.html" import avatar, icon, demo_badge %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f1e8">
+  <meta name="description" content="JustDo is a small community for people who learn by starting or joining an educational side project.">
+  <title>{% block title %}JustDo — learn by doing, together{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/screens.css') }}">
+  <script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% include "_icons.html" %}
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  {% set ep = request.endpoint or '' %}
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="{{ url_for('main.home') }}" aria-label="JustDo home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M9 16.7 13.7 21.4 23.5 10.6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-word">JustDo<span class="brand-dot">.</span></span>
+      </a>
+
+      {% if current_user %}
+        <nav class="desktop-nav" aria-label="Primary">
+          <a class="nav-link {% if ep == 'main.home' %}is-active{% endif %}" href="{{ url_for('main.home') }}">Home</a>
+          <a class="nav-link {% if ep.startswith('projects.') %}is-active{% endif %}" href="{{ url_for('projects.index') }}">Projects</a>
+          <a class="nav-link {% if ep.startswith('people.') and ep != 'people.edit_profile' %}is-active{% endif %}" href="{{ url_for('people.index') }}">People</a>
+          <a class="nav-link {% if ep == 'chat.chat' %}is-active{% endif %}" href="{{ url_for('chat.chat') }}">Chat</a>
+        </nav>
+
+        <div class="header-actions">
+          <a class="btn btn--primary btn--sm new-project-btn" href="{{ url_for('projects.create') }}">
+            {{ icon('plus') }}<span>New project</span>
+          </a>
+          <div class="user-menu" data-popover>
+            <button class="user-chip" type="button" data-popover-toggle aria-expanded="false" aria-controls="user-popover">
+              {{ avatar(current_user, 'xs') }}
+              <span class="user-chip__name">{{ current_user['first_name'] }}</span>
+              {{ icon('chevron', 'chevron') }}
+            </button>
+            <div class="user-popover" id="user-popover" data-popover-panel>
+              <div class="user-popover__head">
+                {{ avatar(current_user, 'md') }}
+                <div>
+                  <strong>{{ current_user['first_name'] }} {{ current_user['last_name'] }}</strong>
+                  <span>Signed in to JustDo</span>
+                </div>
+              </div>
+              <div class="user-popover__links">
+                <a href="{{ url_for('people.detail', user_id=current_user['id']) }}">{{ icon('user') }} My profile</a>
+                <a href="{{ url_for('people.edit_profile') }}">{{ icon('edit') }} Edit profile</a>
+                <a href="{{ url_for('feedback.feedback') }}">{{ icon('message') }} Give feedback</a>
+                <a href="{{ url_for('main.about') }}">{{ icon('info') }} About JustDo</a>
+              </div>
+              <form action="{{ url_for('auth.logout') }}" method="post" class="popover-logout">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">{{ icon('logout') }} Sign out</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <div class="header-actions header-actions--public">
+          <a class="nav-link desktop-nav-link" href="{{ url_for('projects.index') }}">Projects</a>
+          <a class="nav-link desktop-nav-link" href="{{ url_for('people.index') }}">People</a>
+          <a class="nav-link desktop-nav-link" href="{{ url_for('main.about') }}">About</a>
+          <a class="btn btn--ghost btn--sm" href="{{ url_for('auth.signin') }}">Sign in</a>
+          <a class="btn btn--primary btn--sm" href="{{ url_for('auth.signup') }}">Join JustDo</a>
+        </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <main id="main" class="{% block main_class %}site-main{% endblock %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="shell flash-stack" aria-live="polite">
+          {% for category, message in messages %}
+            <div class="flash flash--{{ category if category != 'message' else 'info' }}">
+              <span class="flash__icon">
+                {% if category == 'success' %}{{ icon('check') }}{% else %}{{ icon('info') }}{% endif %}
+              </span>
+              <span class="flash__text">{{ message }}</span>
+              <button type="button" class="flash__close" data-dismiss aria-label="Dismiss message">{{ icon('close') }}</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div class="footer-brand">
+        <a class="brand brand--footer" href="{{ url_for('main.home') }}">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M9 16.7 13.7 21.4 23.5 10.6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="brand-word">JustDo<span class="brand-dot">.</span></span>
+        </a>
+        <p>A small community for learning by making something real.</p>
+      </div>
+      <div class="footer-links">
+        <a href="{{ url_for('projects.index') }}">Projects</a>
+        <a href="{{ url_for('people.index') }}">People</a>
+        <a href="{{ url_for('main.about') }}">About</a>
+        {% if current_user %}<a href="{{ url_for('chat.chat') }}">Chat</a><a href="{{ url_for('feedback.feedback') }}">Feedback</a>{% endif %}
+      </div>
+      <p class="footer-note">A learning prototype. Demo people, projects, comments, and chat messages are fictional. © {{ current_year }} JustDo.</p>
+    </div>
+  </footer>
+
+  {% if current_user %}
+    <nav class="mobile-nav" aria-label="Mobile primary">
+      <a class="mobile-nav__item {% if ep == 'main.home' %}is-active{% endif %}" href="{{ url_for('main.home') }}">
+        {{ icon('home') }}<span>Home</span>
+      </a>
+      <a class="mobile-nav__item {% if ep.startswith('projects.') %}is-active{% endif %}" href="{{ url_for('projects.index') }}">
+        {{ icon('projects') }}<span>Projects</span>
+      </a>
+      <a class="mobile-nav__item {% if ep.startswith('people.') and ep != 'people.edit_profile' %}is-active{% endif %}" href="{{ url_for('people.index') }}">
+        {{ icon('people') }}<span>People</span>
+      </a>
+      <a class="mobile-nav__item {% if ep == 'chat.chat' %}is-active{% endif %}" href="{{ url_for('chat.chat') }}">
+        {{ icon('chat') }}<span>Chat</span>
+      </a>
+      <button class="mobile-nav__item {% if ep in ['main.about', 'feedback.feedback', 'people.edit_profile', 'projects.create'] %}is-active{% endif %}" type="button" data-sheet-open aria-expanded="false" aria-controls="mobile-sheet">
+        {{ icon('menu') }}<span>More</span>
+      </button>
+    </nav>
+
+    <div class="mobile-sheet" id="mobile-sheet" data-sheet aria-hidden="true">
+      <button class="mobile-sheet__backdrop" type="button" data-sheet-close aria-label="Close menu"></button>
+      <div class="mobile-sheet__panel" role="dialog" aria-modal="true" aria-label="More navigation">
+        <div class="mobile-sheet__handle" aria-hidden="true"></div>
+        <div class="mobile-sheet__person">
+          {{ avatar(current_user, 'md') }}
+          <div>
+            <strong>{{ current_user['first_name'] }} {{ current_user['last_name'] }}</strong>
+            <span>{{ current_user['project_intention']|intention_short }}</span>
+          </div>
+          <button class="icon-btn" type="button" data-sheet-close aria-label="Close menu">{{ icon('close') }}</button>
+        </div>
+        <div class="mobile-sheet__links">
+          <a href="{{ url_for('projects.create') }}">{{ icon('plus') }} <span>Start a project</span></a>
+          <a href="{{ url_for('people.detail', user_id=current_user['id']) }}">{{ icon('user') }} <span>My profile</span></a>
+          <a href="{{ url_for('people.edit_profile') }}">{{ icon('edit') }} <span>Edit profile</span></a>
+          <a href="{{ url_for('feedback.feedback') }}">{{ icon('message') }} <span>Give feedback</span></a>
+          <a href="{{ url_for('main.about') }}">{{ icon('info') }} <span>About JustDo</span></a>
+        </div>
+        <form action="{{ url_for('auth.logout') }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="mobile-sheet__logout" type="submit">{{ icon('logout') }} Sign out</button>
+        </form>
+      </div>
+    </div>
+  {% endif %}
+</body>
+</html>

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+{% block title %}Sign in — JustDo{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block main_class %}auth-main{% endblock %}
+
+{% block content %}
+<div class="shell auth-shell auth-shell--signin">
+  <section class="auth-promo auth-promo--compact">
+    <div class="auth-promo__inner">
+      <p class="eyebrow eyebrow--light"><span class="eyebrow-dot eyebrow-dot--light"></span>Welcome back</p>
+      <h1>The project is the classroom.</h1>
+      <p class="auth-promo__lead">Sign in to browse the community, show interest in a project, or put your own idea on the board.</p>
+      <div class="signin-points">
+        <div><span>{{ icon('projects') }}</span><p><strong>Find a project</strong><br>See what people are building and what they need.</p></div>
+        <div><span>{{ icon('message') }}</span><p><strong>Start a conversation</strong><br>Comments stay with the project. Chat is shared by everyone.</p></div>
+      </div>
+      <p class="auth-promo__fine">New to JustDo? <a href="{{ url_for('main.about') }}">Read what it is for</a>.</p>
+    </div>
+  </section>
+
+  <section class="auth-card card">
+    <div class="auth-card__head">
+      <p class="eyebrow">Sign in</p>
+      <h2>Good to see you.</h2>
+      <p>Use the email address you signed up with.</p>
+    </div>
+
+    {% if error %}
+      <div class="form-alert form-alert--error" role="alert">{{ icon('info') }} {{ error }}</div>
+    {% endif %}
+
+    <form method="post" class="stack-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <div class="field">
+        <label for="email">Email address</label>
+        <input type="email" id="email" name="email" value="{{ values.get('email', '') }}" autocomplete="email" required autofocus>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn--primary btn--lg btn--full" type="submit">Sign in {{ icon('arrow-right') }}</button>
+    </form>
+
+    <div class="demo-box">
+      <div class="demo-box__head">
+        <span class="demo-badge">Demo</span>
+        <strong>A fictional account to explore with</strong>
+      </div>
+      <p>Email: <code>maya@justdo.demo</code><br>Password: <code>demo1234</code></p>
+      <button class="btn btn--ghost btn--sm" type="button" data-demo-fill data-demo-email="maya@justdo.demo" data-demo-password="demo1234">Fill demo details</button>
+    </div>
+
+    <p class="auth-switch">New to JustDo? <a href="{{ url_for('auth.signup') }}">Create an account</a></p>
+  </section>
+</div>
+{% endblock %}

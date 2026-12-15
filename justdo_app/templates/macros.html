@@ -1,0 +1,104 @@
+{% macro icon(name, class_name='') -%}
+<svg class="icon {{ class_name }}" aria-hidden="true" focusable="false"><use href="#i-{{ name }}"></use></svg>
+{%- endmacro %}
+
+{% macro avatar(person, size='md') -%}
+<span class="avatar avatar--{{ size }} avatar-tone-{{ person['id'] % 6 }}" aria-hidden="true">{{ person['first_name'][0]|upper }}{{ person['last_name'][0]|upper }}</span>
+{%- endmacro %}
+
+{% macro demo_badge(is_demo) -%}
+{% if is_demo %}<span class="demo-badge" title="Fictional demo record">Demo</span>{% endif %}
+{%- endmacro %}
+
+{% macro admin_badge(is_admin) -%}
+{% if is_admin %}<span class="admin-badge">Community admin</span>{% endif %}
+{%- endmacro %}
+
+{% macro tag_list(value, limit=3) -%}
+{% set items = value|skills %}
+<div class="tag-list">
+  {% for item in items[:limit] %}
+    <span class="tag">{{ item }}</span>
+  {% endfor %}
+  {% if items|length > limit %}
+    <span class="tag tag--more">+{{ items|length - limit }}</span>
+  {% endif %}
+</div>
+{%- endmacro %}
+
+{% macro project_card(project) -%}
+{% set owner = {
+  'id': project['owner_id'],
+  'first_name': project['owner_first_name'],
+  'last_name': project['owner_last_name'],
+  'is_demo': project['owner_is_demo']
+} %}
+<article class="project-card card">
+  <a class="project-card__link" href="{{ url_for('projects.detail', project_id=project['id']) }}">
+    <div class="project-card__top">
+      <span class="chip">{{ project['category'] }}</span>
+      {% if project['status'] == 'open' %}
+        <span class="status-pill status-pill--open"><span class="status-dot"></span>Open</span>
+      {% else %}
+        <span class="status-pill status-pill--closed">Closed</span>
+      {% endif %}
+    </div>
+    <h3 class="project-card__title">{{ project['name'] }}</h3>
+    <p class="project-card__excerpt">{{ project['short_description'] }}</p>
+    <div class="project-card__skills">
+      <span class="meta-label">Looking for</span>
+      {{ tag_list(project['skills_sought'], 3) }}
+    </div>
+    <div class="project-card__footer">
+      <div class="owner-line">
+        {{ avatar(owner, 'xs') }}
+        <span class="owner-line__text">
+          <span class="meta-label">Owner</span>
+          <strong>{{ owner['first_name'] }} {{ owner['last_name'] }}</strong>
+        </span>
+        {{ demo_badge(project['owner_is_demo']) }}
+      </div>
+      <span class="round-arrow">{{ icon('arrow-up-right') }}</span>
+    </div>
+  </a>
+</article>
+{%- endmacro %}
+
+{% macro person_card(person) -%}
+{% set skill_items = person['skills']|skills %}
+<article class="person-card card">
+  <div class="person-card__head">
+    <a class="person-card__avatar" href="{{ url_for('people.detail', user_id=person['id']) }}" aria-label="View {{ person['first_name'] }} {{ person['last_name'] }}'s profile">
+      {{ avatar(person, 'lg') }}
+    </a>
+    <div class="person-card__identity">
+      <div class="person-card__name-row">
+        <h3><a href="{{ url_for('people.detail', user_id=person['id']) }}">{{ person['first_name'] }} {{ person['last_name'] }}</a></h3>
+        {{ demo_badge(person['is_demo']) }}
+      </div>
+      <p>{{ person['background']|truncate(105) }}</p>
+    </div>
+  </div>
+  <div class="person-card__chips">
+    <span class="chip chip--intention">{{ person['project_intention']|intention_short }}</span>
+    {% if person['is_admin'] %}<span class="chip chip--admin">Admin</span>{% endif %}
+  </div>
+  <p class="person-card__goal"><span class="meta-label">Learning goal</span>{{ person['learning_goal']|truncate(105) }}</p>
+  <div class="person-card__footer">
+    <div class="tag-list">
+      {% for item in skill_items[:2] %}<span class="tag">{{ item }}</span>{% endfor %}
+      {% if skill_items|length > 2 %}<span class="tag tag--more">+{{ skill_items|length - 2 }}</span>{% endif %}
+    </div>
+    <div class="person-card__links">
+      <a class="text-link" href="{{ url_for('people.detail', user_id=person['id']) }}">Profile {{ icon('arrow-right') }}</a>
+      {% if person['linkedin_url'] %}
+        <a class="icon-link" href="{{ person['linkedin_url'] }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile for {{ person['first_name'] }} {{ person['last_name'] }}">{{ icon('linkedin') }}</a>
+      {% endif %}
+    </div>
+  </div>
+</article>
+{%- endmacro %}
+
+{% macro csrf_field() -%}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}

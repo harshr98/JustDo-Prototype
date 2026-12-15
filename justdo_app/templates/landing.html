@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, project_card, avatar %}
+{% block title %}JustDo — start something small, learn something real{% endblock %}
+{% block body_class %}landing-page{% endblock %}
+
+{% block content %}
+<section class="landing-hero">
+  <div class="shell landing-hero__grid">
+    <div class="landing-hero__copy">
+      <p class="eyebrow"><span class="eyebrow-dot"></span>A small community for learning in public</p>
+      <h1>Start something small.<span class="display-accent">Learn something real.</span></h1>
+      <p class="lead">JustDo helps people build practical product skills by starting or joining an educational side project. Bring a rough idea, find a few good collaborators, and learn by shipping together.</p>
+      <div class="hero-actions">
+        <a class="btn btn--primary btn--lg" href="{{ url_for('auth.signup') }}">{{ icon('spark') }} Join JustDo</a>
+        <a class="btn btn--outline btn--lg" href="{{ url_for('projects.index') }}">Browse projects {{ icon('arrow-right') }}</a>
+      </div>
+      <p class="hero-note">Free to join · No application forms · Built for curious people at any career stage</p>
+      <div class="hero-audience">
+        <span>Product</span><span>UX</span><span>Engineering</span><span>MBAs</span><span>Career switchers</span>
+      </div>
+    </div>
+
+    <div class="hero-board" aria-label="A preview of the JustDo community board">
+      <div class="hero-board__header">
+        <span class="board-pulse"></span>
+        <strong>Open on the board</strong>
+        <span>This week</span>
+      </div>
+      <div class="hero-board__card">
+        {% if featured %}
+          {{ project_card(featured[0]) }}
+        {% else %}
+          <div class="card board-placeholder">
+            <span class="chip">Education</span>
+            <h3>Your side project could be next</h3>
+            <p>Sign up and put a rough idea on the community board.</p>
+          </div>
+        {% endif %}
+      </div>
+      <div class="board-note board-note--one">
+        <span class="board-note__icon">{{ icon('heart') }}</span>
+        <div><strong>Jordan is interested</strong><span>“I can help with interviews.”</span></div>
+      </div>
+      <div class="board-note board-note--two">
+        <span class="board-note__icon board-note__icon--dark">{{ icon('chat') }}</span>
+        <div><strong>New in community chat</strong><span>“Anyone up for a small pairing session?”</span></div>
+      </div>
+      <div class="board-stamp">Small team.<br>Real skills.</div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="shell">
+    <div class="section-heading section-heading--center">
+      <p class="eyebrow">How it works</p>
+      <h2>Three steps out of the group chat</h2>
+      <p>No pitch deck, no matching algorithm, no application funnel. Just an idea and a conversation.</p>
+    </div>
+    <div class="steps-grid">
+      <article class="step-card card">
+        <span class="step-number">01</span>
+        <span class="step-icon">{{ icon('flag') }}</span>
+        <h3>Put your idea on the board</h3>
+        <p>Describe what you want to make, who it is for, and the skills you need. A rough idea is enough to begin.</p>
+      </article>
+      <article class="step-card card">
+        <span class="step-number">02</span>
+        <span class="step-icon">{{ icon('people') }}</span>
+        <h3>Find people who want to learn</h3>
+        <p>Browse projects and profiles. When something clicks, show interest in the project comments or reach out on LinkedIn.</p>
+      </article>
+      <article class="step-card card">
+        <span class="step-number">03</span>
+        <span class="step-icon">{{ icon('spark') }}</span>
+        <h3>Make something together</h3>
+        <p>Run a few interviews, build a rough prototype, test it with real people. The project is the classroom.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section intentions-section">
+  <div class="shell">
+    <div class="intentions-grid">
+      <article class="intention-panel intention-panel--owner">
+        <span class="eyebrow eyebrow--light">If you have an idea</span>
+        <h2>Start a project without having it all figured out.</h2>
+        <p>You do not need a finished spec or a technical co-founder. Share the problem you care about, the skills you already have, and the kind of collaborator you are hoping to meet.</p>
+        <ul class="check-list check-list--light">
+          <li>{{ icon('check') }} Publish as many projects as you like</li>
+          <li>{{ icon('check') }} Describe the skills and perspectives you need</li>
+          <li>{{ icon('check') }} Edit your project as the idea evolves</li>
+        </ul>
+        <a class="btn btn--light" href="{{ url_for('auth.signup') }}">Start a project {{ icon('arrow-right') }}</a>
+      </article>
+      <article class="intention-panel intention-panel--seeker">
+        <span class="eyebrow">If you want to join in</span>
+        <h2>Find a project where you can learn by contributing.</h2>
+        <p>You might be moving into product management, UX, or software. Or you might simply want to practise a skill on something real. Browse the board and find a project that needs your perspective.</p>
+        <ul class="check-list">
+          <li>{{ icon('check') }} Browse open projects and the people behind them</li>
+          <li>{{ icon('check') }} Show interest in a project comment</li>
+          <li>{{ icon('check') }} Connect with owners through LinkedIn if they share it</li>
+        </ul>
+        <a class="btn btn--primary" href="{{ url_for('projects.index') }}">Find a project {{ icon('arrow-right') }}</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell">
+    <div class="section-heading section-heading--row">
+      <div>
+        <p class="eyebrow">Open projects</p>
+        <h2>Something worth joining</h2>
+        <p>A few ideas from the fictional demo community. The real board grows from people like you.</p>
+      </div>
+      <a class="text-link text-link--lg" href="{{ url_for('projects.index') }}">View all projects {{ icon('arrow-right') }}</a>
+    </div>
+    <div class="project-grid">
+      {% for project in featured[:3] %}
+        {{ project_card(project) }}
+      {% else %}
+        <div class="empty-state card empty-state--wide">
+          <span class="empty-state__icon">{{ icon('projects') }}</span>
+          <h3>No projects yet</h3>
+          <p>Be the first person to put an idea on the board.</p>
+          <a class="btn btn--primary" href="{{ url_for('auth.signup') }}">Start a project</a>
+        </div>
+      {% endfor %}
+    </div>
+    <p class="demo-note">{{ icon('info') }} Demo community: all people, projects, comments, and chat messages shown here are fictional.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell">
+    <div class="cta-band">
+      <div class="cta-band__copy">
+        <p class="eyebrow eyebrow--light">Your next small step</p>
+        <h2>You do not need permission to start.</h2>
+        <p>Join a community where the point is to learn in public, ask for help, and make the first version together.</p>
+      </div>
+      <div class="cta-band__actions">
+        <a class="btn btn--light btn--lg" href="{{ url_for('auth.signup') }}">Create your profile {{ icon('arrow-right') }}</a>
+        <a class="cta-band__secondary" href="{{ url_for('main.about') }}">Learn more about JustDo</a>
+      </div>
+      <div class="cta-band__stat">
+        <strong>{{ stats.open_projects }}</strong>
+        <span>open demo projects</span>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

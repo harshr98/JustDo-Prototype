@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, avatar, demo_badge, tag_list %}
+{% block title %}{{ project['name'] }} — JustDo{% endblock %}
+
+{% block content %}
+{% set owner = {
+  'id': project['owner_id'],
+  'first_name': project['owner_first_name'],
+  'last_name': project['owner_last_name'],
+  'background': project['owner_background'],
+  'skills': project['owner_skills'],
+  'learning_goal': project['owner_learning_goal'],
+  'project_intention': project['owner_intention'],
+  'linkedin_url': project['owner_linkedin_url'],
+  'is_demo': project['owner_is_demo']
+} %}
+{% set is_owner = current_user and current_user['id'] == owner['id'] %}
+
+<section class="project-detail-hero">
+  <div class="shell">
+    <a class="back-link" href="{{ url_for('projects.index') }}">{{ icon('arrow-right', 'icon--back') }} All projects</a>
+    <div class="project-detail-hero__panel">
+      <div class="project-detail-hero__copy">
+        <div class="project-badges">
+          <span class="chip">{{ project['category'] }}</span>
+          <span class="status-pill status-pill--{{ project['status'] }}">{{ project['status']|status_label }}</span>
+          {{ demo_badge(project['is_demo']) }}
+        </div>
+        <h1>{{ project['name'] }}</h1>
+        <p class="project-detail-hero__lead">{{ project['short_description'] }}</p>
+        <div class="project-meta">
+          <a class="project-meta__owner" href="{{ url_for('people.detail', user_id=owner['id']) }}">
+            {{ avatar(owner, 'sm') }}
+            <span><span class="meta-label">Project owner</span><strong>{{ owner['first_name'] }} {{ owner['last_name'] }}</strong></span>
+          </a>
+          <span class="meta-divider"></span>
+          <span class="meta-item">{{ icon('clock') }} Posted {{ project['created_at']|time_ago }}</span>
+          <a class="meta-item" href="#comments">{{ icon('message') }} {{ project['comment_count'] }} comment{{ '' if project['comment_count'] == 1 else 's' }}</a>
+        </div>
+      </div>
+      <div class="project-detail-hero__actions">
+        {% if is_owner %}
+          <a class="btn btn--primary" href="{{ url_for('projects.edit', project_id=project['id']) }}">{{ icon('edit') }} Edit project</a>
+        {% elif project['status'] == 'open' %}
+          <a class="btn btn--accent btn--lg" href="#interest" data-interest-scroll>{{ icon('heart') }} Show interest</a>
+          <span class="action-caption">Introduce yourself in the project comments</span>
+        {% else %}
+          <span class="status-callout status-callout--closed">This project is no longer recruiting</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="shell project-detail-grid">
+    <div class="project-detail-main">
+      <section class="card detail-card detail-card--project">
+        <div class="detail-card__heading">
+          <span class="detail-card__icon">{{ icon('flag') }}</span>
+          <div>
+            <p class="eyebrow">The idea</p>
+            <h2>About this project</h2>
+          </div>
+        </div>
+        <div class="reading-copy detail-copy">{{ project['description'] }}</div>
+
+        {% if project['context'] %}
+          <div class="context-box">
+            <span class="context-box__label">{{ icon('info') }} Good to know</span>
+            <p>{{ project['context'] }}</p>
+          </div>
+        {% endif %}
+
+        <div class="detail-section">
+          <p class="meta-label">Skills and perspectives sought</p>
+          <div class="tag-list tag-list--large">
+            {% for skill in project['skills_sought']|skills %}
+              <span class="tag">{{ skill }}</span>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="detail-section detail-section--meta">
+          <span>{{ icon('clock') }} Published {{ project['created_at']|date_short }}</span>
+          {% if project['updated_at'] != project['created_at'] %}
+            <span>{{ icon('edit') }} Updated {{ project['updated_at']|time_ago }}</span>
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="card interest-card {% if project['status'] == 'closed' %}interest-card--closed{% endif %}" id="interest">
+        <div class="interest-card__head">
+          <span class="interest-card__icon">{{ icon('heart') }}</span>
+          <div>
+            <p class="eyebrow">Project comments</p>
+            <h2>{{ 'This project is closed' if project['status'] == 'closed' else 'Show interest' }}</h2>
+            <p>
+              {% if project['status'] == 'closed' %}
+                The owner is no longer recruiting, but the conversation stays attached to this project.
+              {% elif is_owner %}
+                Add an update or reply to people who have shown interest. Comments stay with this project.
+              {% else %}
+                Introduce yourself, say what draws you to the idea, and mention what you could contribute. The owner can reply here or reach out on LinkedIn.
+              {% endif %}
+            </p>
+          </div>
+        </div>
+
+        {% if project['status'] == 'closed' %}
+          <div class="interest-closed-note">{{ icon('info') }} Commenting is paused while this project is closed.</div>
+        {% elif current_user %}
+          <form class="comment-form" method="post" action="{{ url_for('projects.comment', project_id=project['id']) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="comment-form__author">
+              {{ avatar(current_user, 'sm') }}
+              <span>{% if is_owner %}Replying as the project owner{% else %}Posting as {{ current_user['first_name'] }} {{ current_user['last_name'] }}{% endif %}</span>
+            </div>
+            <label class="sr-only" for="comment-message">Your comment</label>
+            <textarea id="comment-message" name="message" rows="4" maxlength="2000" required placeholder="{% if is_owner %}Share a small update with everyone interested in the project...{% else %}Hi {{ owner['first_name'] }}, I'm interested because... I could help with... You can also find me at...{% endif %}"></textarea>
+            <div class="comment-form__footer">
+              <span>Comments are public to the JustDo community and stay attached to this project.</span>
+              <button class="btn btn--accent" type="submit">{{ 'Post reply' if is_owner else 'Post comment' }} {{ icon('arrow-right') }}</button>
+            </div>
+          </form>
+        {% else %}
+          <div class="interest-signin">
+            <div>
+              <h3>Want to show interest?</h3>
+              <p>Sign in or join JustDo to leave a comment for {{ owner['first_name'] }}. No application form or approval process.</p>
+            </div>
+            <div class="interest-signin__actions">
+              <a class="btn btn--accent" href="{{ url_for('auth.signin', next=request.path) }}">Sign in to comment</a>
+              <a class="btn btn--ghost" href="{{ url_for('auth.signup') }}">Join JustDo</a>
+            </div>
+          </div>
+        {% endif %}
+
+        <div class="comments" id="comments">
+          <div class="comments__head">
+            <h3>Comments <span class="count-pill">{{ comments|length }}</span></h3>
+            <span class="comments__note">Attached to this project, not the community chat.</span>
+          </div>
+          {% if comments %}
+            <div class="comment-list">
+              {% for comment in comments %}
+                <article class="comment" id="comment-{{ comment['comment_id'] }}">
+                  <a href="{{ url_for('people.detail', user_id=comment['id']) }}" aria-label="View {{ comment['first_name'] }} {{ comment['last_name'] }}'s profile">
+                    {{ avatar(comment, 'sm') }}
+                  </a>
+                  <div class="comment__body">
+                    <header class="comment__head">
+                      <div>
+                        <a class="comment__author" href="{{ url_for('people.detail', user_id=comment['id']) }}">{{ comment['first_name'] }} {{ comment['last_name'] }}</a>
+                        {% if comment['id'] == owner['id'] %}<span class="owner-chip">Owner</span>{% endif %}
+                        {{ demo_badge(comment['is_demo']) }}
+                      </div>
+                      <time datetime="{{ comment['created_at'] }}">{{ comment['created_at']|time_ago }}</time>
+                    </header>
+                    <p>{{ comment['message'] }}</p>
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="comments-empty">
+              <span>{{ icon('message') }}</span>
+              <h4>No comments yet</h4>
+              <p>{% if is_owner %}You can post the first update for people who find the project.{% else %}Be the first person to introduce yourself and show interest.{% endif %}</p>
+            </div>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+
+    <aside class="project-detail-side">
+      <section class="card owner-card">
+        <div class="owner-card__head">
+          <a href="{{ url_for('people.detail', user_id=owner['id']) }}">{{ avatar(owner, 'lg') }}</a>
+          <div>
+            <span class="meta-label">Project owner</span>
+            <h2><a href="{{ url_for('people.detail', user_id=owner['id']) }}">{{ owner['first_name'] }} {{ owner['last_name'] }}</a></h2>
+            <div class="owner-card__badges">
+              <span class="chip">{{ owner['project_intention']|intention_short }}</span>
+              {{ demo_badge(owner['is_demo']) }}
+            </div>
+          </div>
+        </div>
+        <p class="owner-card__background">{{ owner['background'] }}</p>
+        <div class="owner-card__skills">
+          <span class="meta-label">Owner's skills</span>
+          {{ tag_list(owner['skills'], 4) }}
+        </div>
+        <a class="btn btn--outline btn--full" href="{{ url_for('people.detail', user_id=owner['id']) }}">View full profile {{ icon('arrow-right') }}</a>
+      </section>
+
+      <section class="card contact-card">
+        {% if is_owner %}
+          <span class="contact-card__icon contact-card__icon--coral">{{ icon('edit') }}</span>
+          <h2>This is your project</h2>
+          <p>Keep the description current, reply to comments, or close the project when you are no longer recruiting.</p>
+          <div class="contact-card__actions">
+            <a class="btn btn--primary btn--full" href="{{ url_for('projects.edit', project_id=project['id']) }}">{{ icon('edit') }} Edit project</a>
+            <form action="{{ url_for('projects.delete', project_id=project['id']) }}" method="post" data-confirm="Remove “{{ project['name'] }}”? Its project comments will be removed too. This cannot be undone.">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn--danger-ghost btn--full" type="submit">{{ icon('trash') }} Remove project</button>
+            </form>
+          </div>
+        {% elif project['status'] == 'open' %}
+          <span class="contact-card__icon contact-card__icon--coral">{{ icon('heart') }}</span>
+          <h2>Interested in this project?</h2>
+          <p>There is no separate application. The simplest way to connect is a thoughtful comment on this project.</p>
+          <div class="contact-card__actions">
+            <a class="btn btn--accent btn--full" href="#interest" data-interest-scroll>Show interest {{ icon('arrow-right') }}</a>
+            {% if owner['linkedin_url'] %}
+              <a class="btn btn--outline btn--full" href="{{ owner['linkedin_url'] }}" target="_blank" rel="noopener noreferrer">{{ icon('linkedin') }} Connect on LinkedIn</a>
+            {% else %}
+              <p class="contact-card__fine">{{ owner['first_name'] }} has not added a LinkedIn profile. Use the comments above.</p>
+            {% endif %}
+          </div>
+        {% else %}
+          <span class="contact-card__icon">{{ icon('info') }}</span>
+          <h2>No longer recruiting</h2>
+          <p>The owner has marked this project closed. You can still read the project and its comments.</p>
+          {% if owner['linkedin_url'] %}
+            <a class="btn btn--outline btn--full" href="{{ owner['linkedin_url'] }}" target="_blank" rel="noopener noreferrer">{{ icon('linkedin') }} View LinkedIn</a>
+          {% endif %}
+        {% endif %}
+      </section>
+
+      {% if owner_other_projects %}
+        <section class="card project-side-card">
+          <div class="side-card__head">
+            <h2>More from {{ owner['first_name'] }}</h2>
+          </div>
+          <div class="mini-project-list">
+            {% for other in owner_other_projects %}
+              <a class="mini-project" href="{{ url_for('projects.detail', project_id=other['id']) }}">
+                <span class="mini-project__top"><span class="chip">{{ other['category'] }}</span><span class="status-pill status-pill--{{ other['status'] }}">{{ other['status']|status_label }}</span></span>
+                <strong>{{ other['name'] }}</strong>
+                <span>{{ other['comment_count'] }} comment{{ '' if other['comment_count'] == 1 else 's' }}</span>
+              </a>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+
+      <p class="side-privacy-note">{{ icon('info') }} Project comments stay on this page. Only the shared Chat appears in the community chat room.</p>
+    </aside>
+  </div>
+</section>
+{% endblock %}

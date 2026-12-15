@@ -1,0 +1,60 @@
+{% from "macros.html" import icon %}
+<div class="form-grid form-grid--two">
+  <div class="field">
+    <label for="first_name">First name</label>
+    <input class="{{ 'has-error' if errors.get('first_name') }}" type="text" id="first_name" name="first_name" value="{{ form_data.get('first_name', '') }}" autocomplete="given-name" maxlength="60" required>
+    {% if errors.get('first_name') %}<p class="field-error">{{ errors['first_name'] }}</p>{% endif %}
+  </div>
+  <div class="field">
+    <label for="last_name">Last name</label>
+    <input class="{{ 'has-error' if errors.get('last_name') }}" type="text" id="last_name" name="last_name" value="{{ form_data.get('last_name', '') }}" autocomplete="family-name" maxlength="60" required>
+    {% if errors.get('last_name') %}<p class="field-error">{{ errors['last_name'] }}</p>{% endif %}
+  </div>
+</div>
+
+<div class="field">
+  <label for="background">Your background</label>
+  <textarea class="{{ 'has-error' if errors.get('background') }}" id="background" name="background" rows="3" maxlength="600" placeholder="What do you do now, and what are you moving toward?" required>{{ form_data.get('background', '') }}</textarea>
+  <p class="field-help">A sentence or two is plenty. Mention the work you do today or the experience you bring.</p>
+  {% if errors.get('background') %}<p class="field-error">{{ errors['background'] }}</p>{% endif %}
+</div>
+
+<div class="field">
+  <label for="skills">Skills and interests</label>
+  <input class="{{ 'has-error' if errors.get('skills') }}" type="text" id="skills" name="skills" value="{{ form_data.get('skills', '') }}" maxlength="400" placeholder="User research, Figma, Python, facilitation" required>
+  <p class="field-help">Separate each skill with a comma. These appear as tags on your profile.</p>
+  {% if errors.get('skills') %}<p class="field-error">{{ errors['skills'] }}</p>{% endif %}
+</div>
+
+<div class="field">
+  <label for="learning_goal">What do you want to learn?</label>
+  <textarea class="{{ 'has-error' if errors.get('learning_goal') }}" id="learning_goal" name="learning_goal" rows="2" maxlength="400" placeholder="I want to learn product discovery by working on a real project." required>{{ form_data.get('learning_goal', '') }}</textarea>
+  {% if errors.get('learning_goal') %}<p class="field-error">{{ errors['learning_goal'] }}</p>{% endif %}
+</div>
+
+<fieldset class="field field--fieldset">
+  <legend>How do you want to take part?</legend>
+  <div class="radio-grid">
+    {% for value, option in intentions.items() %}
+      <label class="radio-card">
+        <input type="radio" name="project_intention" value="{{ value }}" {% if form_data.get('project_intention') == value %}checked{% endif %} required>
+        <span class="radio-card__control" aria-hidden="true"></span>
+        <span class="radio-card__copy">
+          <strong>{{ option['label'] }}</strong>
+          <small>{{ option['description'] }}</small>
+        </span>
+      </label>
+    {% endfor %}
+  </div>
+  {% if errors.get('project_intention') %}<p class="field-error">{{ errors['project_intention'] }}</p>{% endif %}
+</fieldset>
+
+<div class="field">
+  <label for="linkedin_url">LinkedIn profile <span class="label-optional">Optional</span></label>
+  <div class="input-with-icon">
+    <span>{{ icon('linkedin') }}</span>
+    <input class="{{ 'has-error' if errors.get('linkedin_url') }}" type="url" id="linkedin_url" name="linkedin_url" value="{{ form_data.get('linkedin_url', '') }}" maxlength="300" placeholder="https://www.linkedin.com/in/your-name">
+  </div>
+  <p class="field-help">Shown only when you add it. No LinkedIn API connection; it is just an outbound link.</p>
+  {% if errors.get('linkedin_url') %}<p class="field-error">{{ errors['linkedin_url'] }}</p>{% endif %}
+</div>

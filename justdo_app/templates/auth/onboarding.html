@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+{% block title %}Set up your profile — JustDo{% endblock %}
+{% block body_class %}form-page{% endblock %}
+{% block main_class %}form-page-main{% endblock %}
+
+{% block content %}
+<div class="shell form-shell">
+  <aside class="form-aside">
+    <span class="step-pill">Step 2 of 2</span>
+    <h1>Tell the community who you are.</h1>
+    <p>Your profile helps the right people find you. It is public, but your email address always stays private.</p>
+    <ul class="check-list check-list--compact">
+      <li>{{ icon('check') }} Share a little background</li>
+      <li>{{ icon('check') }} Add the skills you can offer</li>
+      <li>{{ icon('check') }} Say what you want to learn</li>
+      <li>{{ icon('check') }} Choose whether you want to start, join, or both</li>
+    </ul>
+    <div class="aside-note">
+      {{ icon('info') }}
+      <p>You can edit this at any time from your profile.</p>
+    </div>
+  </aside>
+
+  <section class="form-card card">
+    <div class="form-card__head">
+      <p class="eyebrow">Your profile</p>
+      <h2>Complete your setup</h2>
+      <p>This is what other people will see when they browse JustDo.</p>
+    </div>
+
+    {% if errors %}
+      <div class="form-alert" role="alert">{{ icon('info') }} Check the highlighted fields and try again.</div>
+    {% endif %}
+
+    <form method="post" class="stack-form" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% include "_profile_fields.html" %}
+      <div class="form-actions">
+        <button class="btn btn--ghost" type="submit" formaction="{{ url_for('auth.logout') }}" formnovalidate>Sign out instead</button>
+        <button class="btn btn--primary" type="submit">Finish setup {{ icon('arrow-right') }}</button>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

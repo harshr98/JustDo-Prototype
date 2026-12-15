@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, project_card, person_card, avatar %}
+{% block title %}Home — JustDo{% endblock %}
+
+{% block content %}
+<section class="home-hero">
+  <div class="shell">
+    <div class="home-hero__panel">
+      <div class="home-hero__copy">
+        <p class="eyebrow eyebrow--light">The community board</p>
+        <h1>Welcome back, {{ current_user['first_name'] }}.</h1>
+        <p>What do you want to learn next? Find a project to join, meet someone with a shared interest, or put your own idea on the board.</p>
+        <div class="hero-actions">
+          <a class="btn btn--light" href="{{ url_for('projects.index') }}">Browse projects {{ icon('arrow-right') }}</a>
+          <a class="btn btn--outline-light" href="{{ url_for('projects.create') }}">{{ icon('plus') }} Start a project</a>
+        </div>
+      </div>
+      <div class="home-hero__aside">
+        <p class="home-hero__aside-label">A good place to begin</p>
+        <ol class="mini-steps">
+          <li><span>1</span><p>Find a project that needs a skill you want to practise.</p></li>
+          <li><span>2</span><p>Introduce yourself in its comments and say what you can offer.</p></li>
+          <li><span>3</span><p>Use community chat for the general conversation, not the project itself.</p></li>
+        </ol>
+        <div class="hero-mini-stats">
+          <span><strong>{{ stats.open_projects }}</strong> open projects</span>
+          <span><strong>{{ stats.people }}</strong> people</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="shell">
+    <div class="action-grid">
+      <a class="action-card card" href="{{ url_for('projects.index') }}">
+        <span class="action-card__icon">{{ icon('projects') }}</span>
+        <span><strong>Find a project</strong><small>Browse ideas looking for collaborators</small></span>
+        {{ icon('arrow-right', 'action-card__arrow') }}
+      </a>
+      <a class="action-card card" href="{{ url_for('people.index') }}">
+        <span class="action-card__icon action-card__icon--sun">{{ icon('people') }}</span>
+        <span><strong>Meet the community</strong><small>See who is learning what right now</small></span>
+        {{ icon('arrow-right', 'action-card__arrow') }}
+      </a>
+      <a class="action-card card" href="{{ url_for('projects.create') }}">
+        <span class="action-card__icon action-card__icon--coral">{{ icon('edit') }}</span>
+        <span><strong>Put an idea on the board</strong><small>Start small and invite collaborators</small></span>
+        {{ icon('arrow-right', 'action-card__arrow') }}
+      </a>
+    </div>
+  </div>
+</section>
+
+{% if own_projects %}
+<section class="section section--tight">
+  <div class="shell">
+    <div class="section-heading section-heading--row section-heading--small">
+      <div>
+        <p class="eyebrow">Your projects</p>
+        <h2>Keep your ideas moving</h2>
+      </div>
+      <a class="text-link" href="{{ url_for('projects.create') }}">{{ icon('plus') }} New project</a>
+    </div>
+    <div class="manage-list card">
+      {% for project in own_projects %}
+        <div class="manage-row">
+          <div class="manage-row__main">
+            <span class="chip">{{ project['category'] }}</span>
+            <a href="{{ url_for('projects.detail', project_id=project['id']) }}"><strong>{{ project['name'] }}</strong></a>
+            <span class="manage-row__meta">{{ project['comment_count'] }} comment{{ '' if project['comment_count'] == 1 else 's' }} · {{ project['created_at']|time_ago }}</span>
+          </div>
+          <div class="manage-row__actions">
+            <span class="status-pill status-pill--{{ project['status'] }}">{{ project['status']|status_label }}</span>
+            <a class="btn btn--ghost btn--sm" href="{{ url_for('projects.edit', project_id=project['id']) }}">{{ icon('edit') }} Edit</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="shell">
+    <div class="section-heading section-heading--row">
+      <div>
+        <p class="eyebrow">Open projects</p>
+        <h2>Find somewhere to contribute</h2>
+        <p>Every project here is a chance to practise product thinking, design, research, or code on something real.</p>
+      </div>
+      <a class="text-link text-link--lg" href="{{ url_for('projects.index') }}">All projects {{ icon('arrow-right') }}</a>
+    </div>
+    <div class="project-grid">
+      {% for project in featured %}
+        {{ project_card(project) }}
+      {% else %}
+        <div class="empty-state card empty-state--wide">
+          <span class="empty-state__icon">{{ icon('projects') }}</span>
+          <h3>No open projects right now</h3>
+          <p>Put the first idea on the board and see who shows up.</p>
+          <a class="btn btn--primary" href="{{ url_for('projects.create') }}">Start a project</a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell">
+    <div class="section-heading section-heading--row">
+      <div>
+        <p class="eyebrow">People</p>
+        <h2>Someone with a useful perspective</h2>
+        <p>JustDo works because people bring different backgrounds. Say hello, compare notes, or find a collaborator.</p>
+      </div>
+      <a class="text-link text-link--lg" href="{{ url_for('people.index') }}">All people {{ icon('arrow-right') }}</a>
+    </div>
+    <div class="people-grid">
+      {% for person in people %}
+        {{ person_card(person) }}
+      {% else %}
+        <div class="empty-state card empty-state--wide">
+          <span class="empty-state__icon">{{ icon('people') }}</span>
+          <h3>No profiles yet</h3>
+          <p>Your profile could be the first one here.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="shell">
+    <div class="community-note">
+      <span class="community-note__icon">{{ icon('chat') }}</span>
+      <div>
+        <h2>A community, not a job board.</h2>
+        <p>Use project comments for a specific idea and the shared Chat for everything else. No approval process, no matching algorithm — just a conversation.</p>
+      </div>
+      <a class="btn btn--outline" href="{{ url_for('chat.chat') }}">Open community chat {{ icon('arrow-right') }}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

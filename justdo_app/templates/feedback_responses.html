@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, avatar %}
+{% block title %}Feedback responses — JustDo{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="shell page-hero__inner">
+    <div>
+      <p class="eyebrow">Community admin</p>
+      <h1>Feedback responses.</h1>
+      <p class="page-hero__lead">Every submitted four-question response, stored with its author and date.</p>
+    </div>
+    <div class="page-hero__aside">
+      <span class="page-hero__stat"><strong>{{ responses|length }}</strong> response{{ '' if responses|length == 1 else 's' }}</span>
+      <a class="btn btn--ghost btn--sm" href="{{ url_for('feedback.feedback') }}">{{ icon('arrow-right', 'icon--back') }} Back to feedback</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="shell">
+    {% if responses %}
+      <div class="response-list">
+        {% for response in responses %}
+          <article class="card response-card">
+            <header class="response-card__head">
+              <div class="response-card__author">
+                {{ avatar(response, 'sm') }}
+                <div>
+                  <strong>{{ response['first_name'] }} {{ response['last_name'] }}</strong>
+                  <span>{{ response['background']|truncate(90) }}</span>
+                </div>
+              </div>
+              <div class="response-card__meta">
+                <span class="chip">{{ feedback_reactions[response['lost_product_reaction']] }}</span>
+                <time datetime="{{ response['created_at'] }}">{{ response['created_at']|date_short }}</time>
+              </div>
+            </header>
+            <div class="response-card__grid">
+              <div><span class="meta-label">Who benefits most</span><p>{{ response['who_benefits'] }}</p></div>
+              <div><span class="meta-label">Main benefit</span><p>{{ response['main_benefit'] }}</p></div>
+              <div><span class="meta-label">How to improve</span><p>{{ response['improvement_suggestion'] }}</p></div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state card">
+        <span class="empty-state__icon">{{ icon('message') }}</span>
+        <h3>No feedback responses yet</h3>
+        <p>When someone submits the four-question form, it will appear here.</p>
+        <a class="btn btn--outline" href="{{ url_for('feedback.feedback') }}">Open the feedback form</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

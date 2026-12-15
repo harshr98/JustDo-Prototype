@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+{% block title %}Join JustDo{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block main_class %}auth-main{% endblock %}
+
+{% block content %}
+<div class="shell auth-shell">
+  <section class="auth-promo">
+    <div class="auth-promo__inner">
+      <p class="eyebrow eyebrow--light"><span class="eyebrow-dot eyebrow-dot--light"></span>Learn by doing, together</p>
+      <h1>Turn curiosity into something real.</h1>
+      <p class="auth-promo__lead">JustDo is a small community for people who want to build practical product skills by starting or joining an educational side project.</p>
+      <ul class="promo-list">
+        <li>
+          <span class="promo-list__icon">{{ icon('flag') }}</span>
+          <div><strong>Start with a rough idea</strong><span>You do not need a finished plan to put something on the board.</span></div>
+        </li>
+        <li>
+          <span class="promo-list__icon">{{ icon('people') }}</span>
+          <div><strong>Find collaborators who want to learn</strong><span>Browse people and projects, then start a conversation.</span></div>
+        </li>
+        <li>
+          <span class="promo-list__icon">{{ icon('spark') }}</span>
+          <div><strong>Practise skills on a real project</strong><span>The work itself is the classroom.</span></div>
+        </li>
+      </ul>
+      <div class="promo-quote">
+        <p>“I wanted a place to try product work before calling myself a product person. That is what JustDo is for.”</p>
+        <span>— a fictional demo profile</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="auth-card card">
+    <div class="auth-card__head">
+      <p class="eyebrow">Create your account</p>
+      <h2>Join JustDo</h2>
+      <p>Set up your account now, then tell the community about yourself in the next step.</p>
+    </div>
+
+    {% if errors %}
+      <div class="form-alert" role="alert">{{ icon('info') }} Check the highlighted fields and try again.</div>
+    {% endif %}
+
+    <form method="post" class="stack-form" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-grid form-grid--two">
+        <div class="field">
+          <label for="first_name">First name</label>
+          <input class="{{ 'has-error' if errors.get('first_name') }}" type="text" id="first_name" name="first_name" value="{{ values.get('first_name', '') }}" autocomplete="given-name" maxlength="60" required>
+          {% if errors.get('first_name') %}<p class="field-error">{{ errors['first_name'] }}</p>{% endif %}
+        </div>
+        <div class="field">
+          <label for="last_name">Last name</label>
+          <input class="{{ 'has-error' if errors.get('last_name') }}" type="text" id="last_name" name="last_name" value="{{ values.get('last_name', '') }}" autocomplete="family-name" maxlength="60" required>
+          {% if errors.get('last_name') %}<p class="field-error">{{ errors['last_name'] }}</p>{% endif %}
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="email">Email address</label>
+        <input class="{{ 'has-error' if errors.get('email') }}" type="email" id="email" name="email" value="{{ values.get('email', '') }}" autocomplete="email" maxlength="254" required>
+        <p class="field-help">Your email is private and is never shown on your public profile.</p>
+        {% if errors.get('email') %}<p class="field-error">{{ errors['email'] }}</p>{% endif %}
+      </div>
+
+      <div class="form-grid form-grid--two">
+        <div class="field">
+          <label for="password">Password</label>
+          <input class="{{ 'has-error' if errors.get('password') }}" type="password" id="password" name="password" autocomplete="new-password" minlength="8" required>
+          {% if errors.get('password') %}<p class="field-error">{{ errors['password'] }}</p>{% else %}<p class="field-help">At least 8 characters.</p>{% endif %}
+        </div>
+        <div class="field">
+          <label for="confirm_password">Confirm password</label>
+          <input class="{{ 'has-error' if errors.get('confirm_password') }}" type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" minlength="8" required>
+          {% if errors.get('confirm_password') %}<p class="field-error">{{ errors['confirm_password'] }}</p>{% endif %}
+        </div>
+      </div>
+
+      <button class="btn btn--primary btn--lg btn--full" type="submit">Create account {{ icon('arrow-right') }}</button>
+    </form>
+
+    <p class="auth-switch">Already have an account? <a href="{{ url_for('auth.signin') }}">Sign in</a></p>
+    <p class="demo-inline">{{ icon('info') }} Just exploring? <a href="{{ url_for('auth.signin', demo=1) }}">Use the fictional demo account</a>.</p>
+  </section>
+</div>
+{% endblock %}

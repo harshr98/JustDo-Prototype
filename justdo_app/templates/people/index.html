@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, person_card %}
+{% block title %}People — JustDo{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="shell page-hero__inner">
+    <div>
+      <p class="eyebrow">People</p>
+      <h1>Learn alongside someone new.</h1>
+      <p class="page-hero__lead">Browse the people in the JustDo community. Everyone here is learning something, and most are open to a conversation.</p>
+    </div>
+    <div class="page-hero__aside">
+      <span class="page-hero__stat"><strong>{{ people|length }}</strong> profile{{ '' if people|length == 1 else 's' }} found</span>
+      <span class="page-hero__note">Emails stay private. LinkedIn links appear only when shared.</span>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="shell">
+    <form class="filter-bar card" method="get" action="{{ url_for('people.index') }}">
+      <div class="search-field">
+        <span class="search-field__icon">{{ icon('search') }}</span>
+        <label class="sr-only" for="people-search">Search people</label>
+        <input type="search" id="people-search" name="q" value="{{ search }}" placeholder="Search by name, background, skill, or goal">
+      </div>
+      <div class="filter-select">
+        <label class="sr-only" for="intention-filter">Filter by intention</label>
+        <select id="intention-filter" name="intention">
+          <option value="">Everyone</option>
+          {% for value, option in intentions.items() %}
+            <option value="{{ value }}" {% if selected_intention == value %}selected{% endif %}>{{ option['short'] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="btn btn--primary btn--sm" type="submit">Apply</button>
+      {% if filters_active %}<a class="text-link filter-clear" href="{{ url_for('people.index') }}">Clear</a>{% endif %}
+    </form>
+
+    {% if people %}
+      <div class="people-grid people-grid--directory">
+        {% for person in people %}
+          {{ person_card(person) }}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state card">
+        <span class="empty-state__icon">{{ icon('people') }}</span>
+        <h3>No people match that search</h3>
+        <p>Try a broader skill, a different intention, or clear the filters.</p>
+        <a class="btn btn--outline" href="{{ url_for('people.index') }}">Show everyone</a>
+      </div>
+    {% endif %}
+
+    <div class="directory-footer">
+      <p class="demo-note">{{ icon('info') }} Demo profiles are clearly marked and entirely fictional. Public profiles never show account email addresses.</p>
+      {% if not current_user %}
+        <div class="join-strip">
+          <span>Want to appear here?</span>
+          <a class="btn btn--primary btn--sm" href="{{ url_for('auth.signup') }}">Create a profile</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

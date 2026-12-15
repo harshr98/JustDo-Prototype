@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, avatar %}
+{% block title %}Edit your profile — JustDo{% endblock %}
+{% block body_class %}form-page{% endblock %}
+{% block main_class %}form-page-main{% endblock %}
+
+{% block content %}
+<div class="shell form-shell">
+  <aside class="form-aside">
+    <a class="back-link" href="{{ url_for('people.detail', user_id=current_user['id']) }}">{{ icon('arrow-right', 'icon--back') }} Your public profile</a>
+    <span class="step-pill">Your profile</span>
+    <h1>Keep your profile current.</h1>
+    <p>Your background, skills, learning goal, and project intention help people decide whether to start a conversation.</p>
+    <div class="profile-preview">
+      {{ avatar(current_user, 'lg') }}
+      <div>
+        <strong>{{ form_data.get('first_name', '') }} {{ form_data.get('last_name', '') }}</strong>
+        <span>{{ form_data.get('project_intention')|intention_short }}</span>
+      </div>
+    </div>
+    <div class="aside-note">
+      {{ icon('info') }}
+      <p>Your account email <strong>{{ current_user['email'] }}</strong> stays private. It is never shown on this public profile.</p>
+    </div>
+  </aside>
+
+  <section class="form-card card">
+    <div class="form-card__head">
+      <p class="eyebrow">Edit profile</p>
+      <h2>About you</h2>
+      <p>Changes appear across JustDo as soon as you save them.</p>
+    </div>
+
+    {% if errors %}
+      <div class="form-alert" role="alert">{{ icon('info') }} Check the highlighted fields and try again.</div>
+    {% endif %}
+
+    <form method="post" class="stack-form" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% include "_profile_fields.html" %}
+      <div class="form-actions">
+        <a class="btn btn--ghost" href="{{ url_for('people.detail', user_id=current_user['id']) }}">Cancel</a>
+        <button class="btn btn--primary" type="submit">Save profile {{ icon('check') }}</button>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

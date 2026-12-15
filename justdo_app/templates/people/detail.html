@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, avatar, project_card, demo_badge, admin_badge %}
+{% block title %}{{ person['first_name'] }} {{ person['last_name'] }} — JustDo{% endblock %}
+
+{% block content %}
+<section class="profile-hero">
+  <div class="shell">
+    <a class="back-link" href="{{ url_for('people.index') }}">{{ icon('arrow-right', 'icon--back') }} All people</a>
+    <div class="profile-hero__card card">
+      <div class="profile-hero__identity">
+        {{ avatar(person, 'xl') }}
+        <div class="profile-hero__copy">
+          <div class="profile-hero__badges">
+            <span class="chip chip--intention">{{ person['project_intention']|intention }}</span>
+            {{ demo_badge(person['is_demo']) }}
+            {{ admin_badge(person['is_admin']) }}
+          </div>
+          <h1>{{ person['first_name'] }} {{ person['last_name'] }}</h1>
+          <p class="profile-hero__background">{{ person['background'] }}</p>
+        </div>
+      </div>
+      <div class="profile-hero__actions">
+        {% if current_user and current_user['id'] == person['id'] %}
+          <a class="btn btn--primary" href="{{ url_for('people.edit_profile') }}">{{ icon('edit') }} Edit profile</a>
+        {% elif person['linkedin_url'] %}
+          <a class="btn btn--outline" href="{{ person['linkedin_url'] }}" target="_blank" rel="noopener noreferrer">{{ icon('linkedin') }} Connect on LinkedIn {{ icon('external') }}</a>
+        {% endif %}
+        {% if current_user and current_user['id'] != person['id'] %}
+          <a class="btn btn--ghost" href="{{ url_for('chat.chat') }}">{{ icon('chat') }} Say hello in chat</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="shell profile-grid">
+    <div class="profile-main">
+      <section class="card detail-card">
+        <div class="detail-card__heading">
+          <span class="detail-card__icon">{{ icon('spark') }}</span>
+          <div>
+            <p class="eyebrow">Learning goal</p>
+            <h2>What {{ person['first_name'] }} wants to learn</h2>
+          </div>
+        </div>
+        <p class="reading-copy">{{ person['learning_goal'] }}</p>
+      </section>
+
+      <section class="card detail-card">
+        <div class="detail-card__heading">
+          <span class="detail-card__icon detail-card__icon--sun">{{ icon('projects') }}</span>
+          <div>
+            <p class="eyebrow">Skills and interests</p>
+            <h2>What {{ person['first_name'] }} brings</h2>
+          </div>
+        </div>
+        <div class="tag-list tag-list--large">
+          {% for skill in person['skills']|skills %}
+            <span class="tag">{{ skill }}</span>
+          {% endfor %}
+        </div>
+      </section>
+
+      {% if person['linkedin_url'] %}
+        <section class="card contact-card contact-card--profile">
+          <div>
+            <span class="contact-card__icon">{{ icon('linkedin') }}</span>
+            <h2>Reach out directly</h2>
+            <p>{{ person['first_name'] }} chose to share a LinkedIn profile. Use it to start a conversation or learn more about their work.</p>
+          </div>
+          <a class="btn btn--outline" href="{{ person['linkedin_url'] }}" target="_blank" rel="noopener noreferrer">Open LinkedIn {{ icon('external') }}</a>
+        </section>
+      {% endif %}
+
+      <section class="card privacy-note">
+        {{ icon('info') }}
+        <p><strong>Email stays private.</strong> JustDo never shows account email addresses on public profiles. Contact happens through project comments or an optional LinkedIn link.</p>
+      </section>
+    </div>
+
+    <aside class="profile-side">
+      <section class="card project-side-card">
+        <div class="side-card__head">
+          <h2>Projects by {{ person['first_name'] }}</h2>
+          <span class="count-pill">{{ projects|length }}</span>
+        </div>
+        {% if projects %}
+          <div class="mini-project-list">
+            {% for project in projects %}
+              <a class="mini-project" href="{{ url_for('projects.detail', project_id=project['id']) }}">
+                <span class="mini-project__top">
+                  <span class="chip">{{ project['category'] }}</span>
+                  <span class="status-pill status-pill--{{ project['status'] }}">{{ project['status']|status_label }}</span>
+                </span>
+                <strong>{{ project['name'] }}</strong>
+                <span>{{ project['comment_count'] }} comment{{ '' if project['comment_count'] == 1 else 's' }}</span>
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="mini-empty">
+            <p>No projects yet.</p>
+            {% if current_user and current_user['id'] == person['id'] %}
+              <a class="text-link" href="{{ url_for('projects.create') }}">Start one {{ icon('arrow-right') }}</a>
+            {% endif %}
+          </div>
+        {% endif %}
+        {% if current_user and current_user['id'] == person['id'] %}
+          <a class="side-card__link" href="{{ url_for('people.edit_profile') }}">{{ icon('edit') }} Edit your profile</a>
+        {% endif %}
+      </section>
+
+      <section class="card profile-intention-card">
+        <p class="eyebrow">Here to</p>
+        <h3>{{ person['project_intention']|intention }}</h3>
+        <p>{{ intentions[person['project_intention']]['description'] }}</p>
+      </section>
+    </aside>
+  </div>
+</section>
+{% endblock %}

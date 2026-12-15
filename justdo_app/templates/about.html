@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+{% block title %}About JustDo{% endblock %}
+
+{% block content %}
+<section class="about-hero">
+  <div class="shell about-hero__inner">
+    <div>
+      <p class="eyebrow">About JustDo</p>
+      <h1>A small place to learn by making something real.</h1>
+      <p class="about-hero__lead">JustDo is a community for people who want to develop practical product skills through educational side projects. Start a project and find collaborators, or join someone else’s idea and learn by contributing.</p>
+      <div class="hero-actions">
+        <a class="btn btn--primary" href="{{ url_for('projects.index') }}">Browse projects {{ icon('arrow-right') }}</a>
+        {% if current_user %}
+          <a class="btn btn--outline" href="{{ url_for('projects.create') }}">{{ icon('plus') }} Start a project</a>
+        {% else %}
+          <a class="btn btn--outline" href="{{ url_for('auth.signup') }}">Join JustDo</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="about-hero__card">
+      <span class="about-stamp">Learn<br>by<br>doing.</span>
+      <div class="about-hero__quote">
+        <p>“The project is the classroom. The community is the support system.”</p>
+        <span>How we think about JustDo</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell about-grid">
+    <div class="about-main">
+      <section class="card about-section">
+        <p class="eyebrow">What it is</p>
+        <h2>Side projects, without the pressure to be impressive.</h2>
+        <p>JustDo is not a job board, a course platform, or a startup accelerator. It is a place to practise the work of making a product: understanding a problem, talking to people, shaping a small solution, and learning from what happens.</p>
+        <p>A project might be a research study, a rough prototype, a community experiment, or a small tool. The useful outcome is not necessarily a launched company. It is the skill and confidence you build by finishing a real piece of work with other people.</p>
+      </section>
+
+      <section class="card about-section">
+        <p class="eyebrow">Who it is for</p>
+        <h2>Curious people with something to contribute.</h2>
+        <div class="audience-grid">
+          <div><span>{{ icon('projects') }}</span><strong>Working professionals</strong><p>People moving into product management, UX design, or software engineering who want experience beyond their current role.</p></div>
+          <div><span>{{ icon('spark') }}</span><strong>MBA students</strong><p>People who want to test product ideas and practise discovery with real users, not just case studies.</p></div>
+          <div><span>{{ icon('people') }}</span><strong>Career switchers</strong><p>People building evidence that they can do the work, one small project and one collaboration at a time.</p></div>
+          <div><span>{{ icon('heart') }}</span><strong>Anyone with curiosity</strong><p>Teachers, analysts, writers, designers, and engineers with a skill to share and something new to learn.</p></div>
+        </div>
+      </section>
+
+      <section class="card about-section">
+        <p class="eyebrow">How to use JustDo</p>
+        <h2>Two ways in. One community.</h2>
+        <ol class="about-steps">
+          <li>
+            <span>1</span>
+            <div><strong>Create your profile</strong><p>Share your background, skills, what you want to learn, and whether you are here to start a project, join one, or both.</p></div>
+          </li>
+          <li>
+            <span>2</span>
+            <div><strong>Browse the board</strong><p>Open the Projects list to see what people are working on. Each card shows the owner, the category, and the skills they are looking for.</p></div>
+          </li>
+          <li>
+            <span>3</span>
+            <div><strong>Show interest</strong><p>On a project page, use the Show interest button to jump to the project comments. Introduce yourself, explain what you can offer, and add your LinkedIn if you want to be contacted there.</p></div>
+          </li>
+          <li>
+            <span>4</span>
+            <div><strong>Start your own when you are ready</strong><p>Put a rough idea on the board, name the people or skills you need, and edit the project as it evolves.</p></div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="card about-section">
+        <p class="eyebrow">Two kinds of conversation</p>
+        <h2>Keep the right conversation in the right place.</h2>
+        <div class="about-compare">
+          <div class="about-compare__item">
+            <span>{{ icon('message') }}</span>
+            <div><h3>Project comments</h3><p>Attached to a specific project. Use them to express interest, ask a project question, or reply as the owner.</p><a class="text-link" href="{{ url_for('projects.index') }}">Go to projects {{ icon('arrow-right') }}</a></div>
+          </div>
+          <div class="about-compare__item">
+            <span>{{ icon('chat') }}</span>
+            <div><h3>Community chat</h3><p>One shared room for the whole community. Use it for general updates, open questions, and encouragement.</p>{% if current_user %}<a class="text-link" href="{{ url_for('chat.chat') }}">Open chat {{ icon('arrow-right') }}</a>{% else %}<a class="text-link" href="{{ url_for('auth.signup') }}">Join to open chat {{ icon('arrow-right') }}</a>{% endif %}</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="about-note">
+        {{ icon('info') }}
+        <div>
+          <h3>This is a learning prototype</h3>
+          <p>JustDo is being tested as a product prototype, not presented as a finished service. Demo people, projects, comments, and chat messages are entirely fictional and clearly marked. There is no AI matching, payment system, paid tutorial, recommendation algorithm, or LinkedIn API integration.</p>
+        </div>
+      </section>
+    </div>
+
+    <aside class="about-side">
+      <section class="card about-side__card">
+        <p class="eyebrow">At a glance</p>
+        <div class="about-fact"><span>Community</span><strong>Open to everyone</strong></div>
+        <div class="about-fact"><span>Focus</span><strong>Educational side projects</strong></div>
+        <div class="about-fact"><span>Ways to connect</span><strong>Project comments + LinkedIn</strong></div>
+        <div class="about-fact"><span>Shared space</span><strong>One community chat</strong></div>
+        <div class="about-fact"><span>Cost</span><strong>Free prototype</strong></div>
+      </section>
+      <section class="card about-side__cta">
+        <span class="about-side__icon">{{ icon('heart') }}</span>
+        <h2>Have a project idea?</h2>
+        <p>A few sentences are enough to start. You can shape the rest with collaborators.</p>
+        {% if current_user %}
+          <a class="btn btn--primary btn--full" href="{{ url_for('projects.create') }}">Start a project</a>
+        {% else %}
+          <a class="btn btn--primary btn--full" href="{{ url_for('auth.signup') }}">Join JustDo</a>
+        {% endif %}
+      </section>
+    </aside>
+  </div>
+</section>
+{% endblock %}

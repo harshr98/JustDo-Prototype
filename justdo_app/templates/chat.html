@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, avatar, demo_badge %}
+{% block title %}Community chat — JustDo{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--chat">
+  <div class="shell page-hero__inner">
+    <div>
+      <p class="eyebrow">Community chat</p>
+      <h1>One room for the whole community.</h1>
+      <p class="page-hero__lead">Share an update, ask a general question, or cheer someone on. For a specific project, use that project’s comments so the owner sees it.</p>
+    </div>
+    <div class="page-hero__aside">
+      <span class="chat-live"><span class="board-pulse"></span>Shared with everyone signed in</span>
+      {% if current_user['is_admin'] %}<span class="page-hero__note">You are the community admin and can remove messages.</span>{% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="shell chat-layout">
+    <div class="chat-card card">
+      <div class="chat-card__head">
+        <div>
+          <span class="chat-card__icon">{{ icon('chat') }}</span>
+          <div>
+            <h2>JustDo community</h2>
+            <span>{{ messages|length }} message{{ '' if messages|length == 1 else 's' }}</span>
+          </div>
+        </div>
+        <span class="chat-card__label">Global chat</span>
+      </div>
+
+      <div class="chat-stream" data-chat-stream>
+        {% if messages %}
+          {% for message in messages %}
+            <article class="chat-message {% if message['id'] == current_user['id'] %}is-mine{% endif %}" id="message-{{ message['message_id'] }}">
+              <a href="{{ url_for('people.detail', user_id=message['id']) }}" aria-label="View {{ message['first_name'] }} {{ message['last_name'] }}'s profile">
+                {{ avatar(message, 'sm') }}
+              </a>
+              <div class="chat-bubble">
+                <header class="chat-bubble__head">
+                  <div>
+                    <a href="{{ url_for('people.detail', user_id=message['id']) }}">{{ message['first_name'] }} {{ message['last_name'] }}</a>
+                    {% if message['id'] == current_user['id'] %}<span class="you-chip">You</span>{% endif %}
+                    {{ demo_badge(message['is_demo']) }}
+                    {% if message['is_admin'] %}<span class="admin-badge">Admin</span>{% endif %}
+                  </div>
+                  <div class="chat-bubble__meta">
+                    <time datetime="{{ message['created_at'] }}">{{ message['created_at']|time_ago }}</time>
+                    {% if current_user['is_admin'] %}
+                      <form action="{{ url_for('chat.delete_message', message_id=message['message_id']) }}" method="post" data-confirm="Remove this message from community chat?">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="icon-btn icon-btn--danger" type="submit" aria-label="Remove message by {{ message['first_name'] }}" title="Remove message">{{ icon('trash') }}</button>
+                      </form>
+                    {% endif %}
+                  </div>
+                </header>
+                <p>{{ message['message'] }}</p>
+              </div>
+            </article>
+          {% endfor %}
+        {% else %}
+          <div class="chat-empty">
+            <span>{{ icon('chat') }}</span>
+            <h3>No messages yet</h3>
+            <p>Say hello and tell the community what you are learning.</p>
+          </div>
+        {% endif %}
+      </div>
+
+      <form class="chat-composer" method="post" action="{{ url_for('chat.post_message') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="chat-composer__author">{{ avatar(current_user, 'sm') }}<span>Posting as {{ current_user['first_name'] }}</span></div>
+        <label class="sr-only" for="chat-message">Message</label>
+        <textarea id="chat-message" name="message" rows="2" maxlength="2000" placeholder="Share an update with the community..." required data-char-count></textarea>
+        <div class="chat-composer__footer">
+          <span>Be kind, be specific, and keep project conversations with their project.</span>
+          <div>
+            <span class="char-count" data-char-output></span>
+            <button class="btn btn--primary" type="submit">Send {{ icon('arrow-right') }}</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <aside class="chat-side">
+      <section class="card chat-guide">
+        <span class="chat-guide__icon">{{ icon('info') }}</span>
+        <h2>Chat vs. project comments</h2>
+        <div class="compare-list">
+          <div>
+            <strong>{{ icon('chat') }} Community chat</strong>
+            <p>General updates, questions, and encouragement for everyone.</p>
+          </div>
+          <div>
+            <strong>{{ icon('message') }} Project comments</strong>
+            <p>Specific interest, introductions, and owner replies. These live on the project page.</p>
+          </div>
+        </div>
+        <a class="btn btn--outline btn--full" href="{{ url_for('projects.index') }}">Find a project to comment on {{ icon('arrow-right') }}</a>
+      </section>
+
+      <section class="card chat-guide chat-guide--soft">
+        <h2>Small-room guidelines</h2>
+        <ul class="check-list check-list--compact">
+          <li>{{ icon('check') }} Assume good intent</li>
+          <li>{{ icon('check') }} Share context, not just links</li>
+          <li>{{ icon('check') }} Keep personal contact details in project comments or LinkedIn</li>
+          <li>{{ icon('check') }} No selling or recruiting for paid work</li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+</section>
+{% endblock %}
